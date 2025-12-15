@@ -435,16 +435,202 @@ plt.show()
 
 
 
+from sklearn.naive_bayes import GaussianNB
+from sklearn.model_selection import GridSearchCV
+from sklearn.metrics import accuracy_score, recall_score, precision_score, f1_score, confusion_matrix, matthews_corrcoef, balanced_accuracy_score
+
+# Define the parameter grid for Naive Bayes
+param_grid = {
+    'var_smoothing': [1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0]
+}
+
+model = GaussianNB()
+
+grid_search = GridSearchCV(model, param_grid, cv=10, n_jobs=-1, verbose=0, scoring='accuracy')
+
+grid_search.fit(x_train_normalized, y_train)
+
+# Get the best parameters and score
+best_params = grid_search.best_params_
+best_score = grid_search.best_score_
+
+print(f"Best Parameters: {best_params}")
+print(f"Best Cross-Validation Score (Training Accuracy): {best_score}")
+
+best_model = grid_search.best_estimator_
+
+y_predicted2 = best_model.predict(x_test_normalized)
+
+# Calculate the metrics for the final evaluation
+
+print("\nTest Data Metrics")
+accuracy = accuracy_score(y_test, y_predicted2)  
+f1 = f1_score(y_test, y_predicted2, average='weighted')
+recall = recall_score(y_test, y_predicted2, average='weighted')
+precision = precision_score(y_test, y_predicted2, average='weighted')  
+specificity = recall_score(y_test, y_predicted2, pos_label=0)  # specificity for the negative class
+balanced_accuracy = balanced_accuracy_score(y_test, y_predicted2)
+mcc = matthews_corrcoef(y_test, y_predicted2)
+
+print(f"Test Accuracy: {accuracy * 100:.2f}%")  
+print(f"Test F1 Score: {f1 * 100:.2f}%")
+print(f"Test Recall: {recall * 100:.2f}%")
+print(f"Test Precision: {precision * 100:.2f}%")
+print(f"Test Specificity: {specificity * 100:.2f}%")
+print(f"Test Balanced Accuracy: {balanced_accuracy * 100:.2f}%")
+print(f"Test MCC: {mcc:.2f}")
+
+# Confusion Matrix Visualization
+cm_test = confusion_matrix(y_test, y_predicted2)  
+print("\nConfusion Matrix (Unseen Data):")
+print(cm_test)
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(cm_test, annot=True, fmt='d', cmap='Blues')
+plt.xlabel('Predicted label')
+plt.ylabel('True label')
+plt.title('Confusion Matrix - Test Data')
+plt.show()
 
 
-#%% 5.3)Discriminant analysis with gridsearchCV
 
+
+
+
+#%% 5.3)Discriminant analysis (LDA) with gridsearchCV
+
+
+
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.model_selection import GridSearchCV
+from sklearn.metrics import accuracy_score, recall_score, precision_score, f1_score, confusion_matrix, matthews_corrcoef, balanced_accuracy_score
+
+# Define the parameter grid for Discriminant Analysis
+# Note: 'svd' solver doesn't support shrinkage, so we use conditional parameters
+param_grid = [
+    # SVD solver (no shrinkage allowed)
+    {'solver': ['svd']},
+    # LSQR and Eigen solvers (shrinkage allowed)
+    {'solver': ['lsqr', 'eigen'], 'shrinkage': [None, 'auto', 0.1, 0.3, 0.5, 0.7, 0.9]}
+]
+
+model = LinearDiscriminantAnalysis()
+
+grid_search = GridSearchCV(model, param_grid, cv=10, n_jobs=-1, verbose=0, scoring='accuracy')
+
+grid_search.fit(x_train_normalized, y_train)
+
+# Get the best parameters and score
+best_params = grid_search.best_params_
+best_score = grid_search.best_score_
+
+print(f"Best Parameters: {best_params}")
+print(f"Best Cross-Validation Score (Training Accuracy): {best_score}")
+
+best_model = grid_search.best_estimator_
+
+y_predicted2 = best_model.predict(x_test_normalized)
+
+# Calculate the metrics for the final evaluation
+
+print("\nTest Data Metrics")
+accuracy = accuracy_score(y_test, y_predicted2)  
+f1 = f1_score(y_test, y_predicted2, average='weighted')
+recall = recall_score(y_test, y_predicted2, average='weighted')
+precision = precision_score(y_test, y_predicted2, average='weighted')  
+specificity = recall_score(y_test, y_predicted2, pos_label=0)  # specificity for the negative class
+balanced_accuracy = balanced_accuracy_score(y_test, y_predicted2)
+mcc = matthews_corrcoef(y_test, y_predicted2)
+
+print(f"Test Accuracy: {accuracy * 100:.2f}%")  
+print(f"Test F1 Score: {f1 * 100:.2f}%")
+print(f"Test Recall: {recall * 100:.2f}%")
+print(f"Test Precision: {precision * 100:.2f}%")
+print(f"Test Specificity: {specificity * 100:.2f}%")
+print(f"Test Balanced Accuracy: {balanced_accuracy * 100:.2f}%")
+print(f"Test MCC: {mcc:.2f}")
+
+# Confusion Matrix Visualization
+cm_test = confusion_matrix(y_test, y_predicted2)  
+print("\nConfusion Matrix (Unseen Data):")
+print(cm_test)
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(cm_test, annot=True, fmt='d', cmap='Blues')
+plt.xlabel('Predicted label')
+plt.ylabel('True label')
+plt.title('Confusion Matrix - Test Data')
+plt.show()
 
 
 
 
 #%% 5.4)Logistic regression with gridsearchCV
 
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import GridSearchCV
+from sklearn.metrics import accuracy_score, recall_score, precision_score, f1_score, confusion_matrix, matthews_corrcoef, balanced_accuracy_score
+
+
+
+# Define the parameter grid for Logistic Regression
+# Focus on lbfgs and liblinear (faster and more reliable for small datasets)
+param_grid = [
+    # lbfgs solver: supports l2 only
+    {'solver': ['lbfgs'], 'penalty': ['l2'], 'C': [0.001, 0.01, 0.1, 1, 10, 100], 'max_iter': [200, 500, 1000]},
+    
+    # liblinear solver: supports l1 and l2
+    {'solver': ['liblinear'], 'penalty': ['l1', 'l2'], 'C': [0.001, 0.01, 0.1, 1, 10, 100], 'max_iter': [200, 500, 1000]}
+]
+
+model = LogisticRegression()
+
+grid_search = GridSearchCV(model, param_grid, cv=10, n_jobs=-1, verbose=0, scoring='accuracy')
+
+grid_search.fit(x_train_normalized, y_train)
+
+# Get the best parameters and score
+best_params = grid_search.best_params_
+best_score = grid_search.best_score_
+
+print(f"Best Parameters: {best_params}")
+print(f"Best Cross-Validation Score (Training Accuracy): {best_score}")
+
+best_model = grid_search.best_estimator_
+
+y_predicted2 = best_model.predict(x_test_normalized)
+
+# Calculate the metrics for the final evaluation
+
+print("\nTest Data Metrics")
+accuracy = accuracy_score(y_test, y_predicted2)  
+f1 = f1_score(y_test, y_predicted2, average='weighted')
+recall = recall_score(y_test, y_predicted2, average='weighted')
+precision = precision_score(y_test, y_predicted2, average='weighted')  
+specificity = recall_score(y_test, y_predicted2, pos_label=0)  # specificity for the negative class
+balanced_accuracy = balanced_accuracy_score(y_test, y_predicted2)
+mcc = matthews_corrcoef(y_test, y_predicted2)
+
+print(f"Test Accuracy: {accuracy * 100:.2f}%")  
+print(f"Test F1 Score: {f1 * 100:.2f}%")
+print(f"Test Recall: {recall * 100:.2f}%")
+print(f"Test Precision: {precision * 100:.2f}%")
+print(f"Test Specificity: {specificity * 100:.2f}%")
+print(f"Test Balanced Accuracy: {balanced_accuracy * 100:.2f}%")
+print(f"Test MCC: {mcc:.2f}")
+
+# Confusion Matrix Visualization
+cm_test = confusion_matrix(y_test, y_predicted2)  
+print("\nConfusion Matrix (Unseen Data):")
+print(cm_test)
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(cm_test, annot=True, fmt='d', cmap='Blues')
+plt.xlabel('Predicted label')
+plt.ylabel('True label')
+plt.title('Confusion Matrix - Test Data')
+plt.show()
 
 
 
@@ -453,9 +639,140 @@ plt.show()
 
 
 
+from sklearn.svm import SVC
+from sklearn.model_selection import GridSearchCV
+from sklearn.metrics import accuracy_score, recall_score, precision_score, f1_score, confusion_matrix, matthews_corrcoef, balanced_accuracy_score
+
+
+
+# Define the parameter grid for SVM
+param_grid = {
+    'C': [0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.5, 0.6, 1, 2, 5, 10],
+    'kernel': ['linear', 'rbf', 'sigmoid'],
+    'gamma': ['scale', 'auto', 0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1, 2, 5]
+}
+
+"""
+Low C (0.01-0.3): Strong regularization
+
+High C (5-10): Weak regularization
+"""
+
+model = SVC()
+
+grid_search = GridSearchCV(model, param_grid, cv=10, n_jobs=-1, verbose=0, scoring='accuracy')
+
+grid_search.fit(x_train_normalized, y_train)
+
+# Get the best parameters and score
+best_params = grid_search.best_params_
+best_score = grid_search.best_score_
+
+print(f"Best Parameters: {best_params}")
+print(f"Best Cross-Validation Score (Training Accuracy): {best_score}")
+
+best_model = grid_search.best_estimator_
+
+y_predicted2 = best_model.predict(x_test_normalized)
+
+# Calculate the metrics for the final evaluation
+
+print("\nTest Data Metrics")
+accuracy = accuracy_score(y_test, y_predicted2)  
+f1 = f1_score(y_test, y_predicted2, average='weighted')
+recall = recall_score(y_test, y_predicted2, average='weighted')
+precision = precision_score(y_test, y_predicted2, average='weighted')  
+specificity = recall_score(y_test, y_predicted2, pos_label=0)  # specificity for the negative class
+balanced_accuracy = balanced_accuracy_score(y_test, y_predicted2)
+mcc = matthews_corrcoef(y_test, y_predicted2)
+
+print(f"Test Accuracy: {accuracy * 100:.2f}%")  
+print(f"Test F1 Score: {f1 * 100:.2f}%")
+print(f"Test Recall: {recall * 100:.2f}%")
+print(f"Test Precision: {precision * 100:.2f}%")
+print(f"Test Specificity: {specificity * 100:.2f}%")
+print(f"Test Balanced Accuracy: {balanced_accuracy * 100:.2f}%")
+print(f"Test MCC: {mcc:.2f}")
+
+# Confusion Matrix Visualization
+cm_test = confusion_matrix(y_test, y_predicted2)  
+print("\nConfusion Matrix (Unseen Data):")
+print(cm_test)
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(cm_test, annot=True, fmt='d', cmap='Blues')
+plt.xlabel('Predicted label')
+plt.ylabel('True label')
+plt.title('Confusion Matrix - Test Data')
+plt.show()
+
+
+
 
 
 #%% 5.6)KNN with gridsearchCV
+
+
+
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.model_selection import GridSearchCV
+from sklearn.metrics import accuracy_score, recall_score, precision_score, f1_score, confusion_matrix, matthews_corrcoef, balanced_accuracy_score
+
+# Define the parameter grid for KNN
+param_grid = {
+    'n_neighbors': [3, 4, 5, 6, 7, 8, 9, 10],
+    'weights': ['uniform', 'distance'],
+    'metric': ['euclidean', 'manhattan', 'minkowski', 'chebyshev'],
+    'algorithm': ['auto', 'ball_tree', 'kd_tree', 'brute']
+}
+
+model = KNeighborsClassifier()
+
+grid_search = GridSearchCV(model, param_grid, cv=10, n_jobs=1, verbose=0, scoring='accuracy')
+
+grid_search.fit(x_train_normalized, y_train)
+
+# Get the best parameters and score
+best_params = grid_search.best_params_
+best_score = grid_search.best_score_
+
+print(f"Best Parameters: {best_params}")
+print(f"Best Cross-Validation Score (Training Accuracy): {best_score}")
+
+best_model = grid_search.best_estimator_
+
+y_predicted2 = best_model.predict(x_test_normalized)
+
+# Calculate the metrics for the final evaluation
+
+print("\nTest Data Metrics")
+accuracy = accuracy_score(y_test, y_predicted2)  
+f1 = f1_score(y_test, y_predicted2, average='weighted')
+recall = recall_score(y_test, y_predicted2, average='weighted')
+precision = precision_score(y_test, y_predicted2, average='weighted')  
+specificity = recall_score(y_test, y_predicted2, pos_label=0)  # specificity for the negative class
+balanced_accuracy = balanced_accuracy_score(y_test, y_predicted2)
+mcc = matthews_corrcoef(y_test, y_predicted2)
+
+print(f"Test Accuracy: {accuracy * 100:.2f}%")  
+print(f"Test F1 Score: {f1 * 100:.2f}%")
+print(f"Test Recall: {recall * 100:.2f}%")
+print(f"Test Precision: {precision * 100:.2f}%")
+print(f"Test Specificity: {specificity * 100:.2f}%")
+print(f"Test Balanced Accuracy: {balanced_accuracy * 100:.2f}%")
+print(f"Test MCC: {mcc:.2f}")
+
+# Confusion Matrix Visualization
+cm_test = confusion_matrix(y_test, y_predicted2)  
+print("\nConfusion Matrix (Unseen Data):")
+print(cm_test)
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(cm_test, annot=True, fmt='d', cmap='Blues')
+plt.xlabel('Predicted label')
+plt.ylabel('True label')
+plt.title('Confusion Matrix - Test Data')
+plt.show()
 
 
 
@@ -483,6 +800,79 @@ Confusion Matrix (Unseen Data):
  [2 8]]
 """
 
+"""
+Gaussian NB
+Best Parameters: {'var_smoothing': 1e-09}
+Best Cross-Validation Score (Training Accuracy): 0.9166666666666667
+
+Test Data Metrics
+Test Accuracy: 70.00%
+Test F1 Score: 70.00%
+Test Recall: 70.00%
+Test Precision: 70.00%
+Test Specificity: 70.00%
+Test Balanced Accuracy: 70.00%
+Test MCC: 0.40
+
+Confusion Matrix (Unseen Data):
+[[7 3]
+ [3 7]]
+"""
 
 
+"""
+LDA
+Best Parameters: {'shrinkage': 0.5, 'solver': 'lsqr'}
+Best Cross-Validation Score (Training Accuracy): 0.9000000000000001
 
+Test Data Metrics
+Test Accuracy: 75.00%
+Test F1 Score: 74.94%
+Test Recall: 75.00%
+Test Precision: 75.25%
+Test Specificity: 80.00%
+Test Balanced Accuracy: 75.00%
+Test MCC: 0.50
+
+Confusion Matrix (Unseen Data):
+[[8 2]
+ [3 7]]
+"""
+
+"""
+LogR
+Best Parameters: {'C': 0.001, 'max_iter': 200, 'penalty': 'l2', 'solver': 'lbfgs'}
+Best Cross-Validation Score (Training Accuracy): 0.9000000000000001
+
+Test Data Metrics
+Test Accuracy: 70.00%
+Test F1 Score: 70.00%
+Test Recall: 70.00%
+Test Precision: 70.00%
+Test Specificity: 70.00%
+Test Balanced Accuracy: 70.00%
+Test MCC: 0.40
+
+Confusion Matrix (Unseen Data):
+[[7 3]
+ [3 7]]
+"""
+
+"""
+SVM 
+Best Parameters: {'C': 0.2, 'gamma': 0.3, 'kernel': 'rbf'}
+Best Cross-Validation Score (Training Accuracy): 0.9166666666666667
+
+Test Data Metrics
+Test Accuracy: 70.00%
+Test F1 Score: 70.00%
+Test Recall: 70.00%
+Test Precision: 70.00%
+Test Specificity: 70.00%
+Test Balanced Accuracy: 70.00%
+Test MCC: 0.40
+
+Confusion Matrix (Unseen Data):
+[[7 3]
+ [3 7]]
+"""
