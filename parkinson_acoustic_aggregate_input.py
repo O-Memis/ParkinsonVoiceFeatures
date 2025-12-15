@@ -709,8 +709,7 @@ plt.show()
 
 
 
-
-#%% 5.6)KNN with gridsearchCV
+#%% 5.6) KNN with gridsearchCV
 
 
 
@@ -718,13 +717,15 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import accuracy_score, recall_score, precision_score, f1_score, confusion_matrix, matthews_corrcoef, balanced_accuracy_score
 
-# Define the parameter grid for KNN
+# Define the parameter grid for KNN - using only 'brute' to avoid threadpoolctl issues
 param_grid = {
-    'n_neighbors': [3, 4, 5, 6, 7, 8, 9, 10],
-    'weights': ['uniform', 'distance'],
-    'metric': ['euclidean', 'manhattan', 'minkowski', 'chebyshev'],
-    'algorithm': ['auto', 'ball_tree', 'kd_tree', 'brute']
+    'n_neighbors': [3, 4,  5, 6, 7, 8, 9, 10],  # Number of neighbors to use
+    'weights': ['uniform', 'distance'],  # Weight function used in prediction
+    'algorithm': ['auto', 'ball_tree', 'kd_tree'],  # Algorithm used to compute the nearest neighbors
+    'metric': ['euclidean', 'manhattan', 'minkowski'],  # Distance metric to use
 }
+
+
 
 model = KNeighborsClassifier()
 
@@ -874,5 +875,24 @@ Test MCC: 0.40
 
 Confusion Matrix (Unseen Data):
 [[7 3]
+ [3 7]]
+"""
+
+"""
+KNN
+Best Parameters: {'algorithm': 'auto', 'metric': 'euclidean', 'n_neighbors': 7, 'weights': 'uniform'}
+Best Cross-Validation Score (Training Accuracy): 0.9166666666666667
+
+Test Data Metrics
+Test Accuracy: 75.00%
+Test F1 Score: 74.94%
+Test Recall: 75.00%
+Test Precision: 75.25%
+Test Specificity: 80.00%
+Test Balanced Accuracy: 75.00%
+Test MCC: 0.50
+
+Confusion Matrix (Unseen Data):
+[[8 2]
  [3 7]]
 """
